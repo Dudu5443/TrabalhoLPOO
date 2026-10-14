@@ -10,5 +10,3 @@ public class Position {
     public int getRow() { return row; }
     public int getColumn() { return column; }
 }
-
-    
