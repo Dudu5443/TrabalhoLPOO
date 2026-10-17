@@ -1,5 +1,8 @@
-
 import java.util.Scanner;
+
+//Classe responsável pela orquestração do jogo: controle de turnos, fluxo de partidas, solicitação de jogadas e verificação das condições de encerramento.
+//Recebe o Board, Players e Scanner pelo construtor, aumentando o desacoplamento e facilitando a reutilização dos componentes(Injeção de dependência.)
+//Controle de Fluxo: Isola a regra do loop do jogo da classe Main.
 
 public class JogoDaVelha {
 
@@ -20,6 +23,7 @@ public class JogoDaVelha {
         this.currentPlayer = player1;
     }
 
+    //Inicia o loop principal do jogo no terminal.
     public void iniciarJogo() {
 
         System.out.println("BOARD GAME ENGINE");
@@ -35,13 +39,16 @@ public class JogoDaVelha {
                 currentPlayer.getSymbol()
             );
 
+            // Solicita e valida uma coordenada válida do usuário
             Position position = solicitarPosicao();
 
+            // Aplica a jogada no tabuleiro
             board.placePiece(
                 position,
                 currentPlayer.getSymbol()
             );
 
+            // Verifica se a jogada atual resultou em vitória
             if (board.hasWinningLine(currentPlayer.getSymbol())) {
 
                 board.display();
@@ -55,6 +62,7 @@ public class JogoDaVelha {
                 break;
             }
 
+            // Verifica se o tabuleiro preencheu totalmente sem vencedores (empate)
             if (board.isFull()) {
 
                 board.display();
@@ -64,10 +72,12 @@ public class JogoDaVelha {
                 break;
             }
 
+            // Transfere a vez para o próximo jogador
             alternarJogador();
         }
     }
 
+    //Solicita repetidamente a linha e coluna até o jogador fornecer uma posição válida e livre.
     private Position solicitarPosicao() {
 
         while (true) {
@@ -75,6 +85,7 @@ public class JogoDaVelha {
             int row = lerInteiro("Informe a linha (1-3): ");
             int column = lerInteiro("Informe a coluna (1-3): ");
 
+            // Converte de índice 1-based (visão do usuário) para 0-based (matriz em Java)
             Position position = new Position(row - 1, column - 1);
 
             if (!board.isInside(position)) {
@@ -96,6 +107,7 @@ public class JogoDaVelha {
         }
     }
 
+    //Trata a leitura do terminal garantindo resiliência contra entradas não numéricas (evita NumberFormatException e travamento do programa).
     private int lerInteiro(String mensagem) {
 
         while (true) {
@@ -117,6 +129,7 @@ public class JogoDaVelha {
         }
     }
 
+    //Alterna a vez entre player1 e player2.
     private void alternarJogador() {
 
         if (currentPlayer == player1) {

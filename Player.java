@@ -1,3 +1,7 @@
+//Classe que representa um jogador da partida
+//Uso de encapsulamento para proteger os dados do jogador (nome e símbolo) impedindo que outras partes do código alterem esses valores após a instanciação.
+//Responsabilidade Única (SRP): Apenas armazena e fornece os dados do jogador
+
 public class Player {
 
     private final String name;
