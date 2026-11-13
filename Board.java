@@ -1,30 +1,59 @@
-//Classe responsável por gerenciar a estrutura, estado e validações do tabuleiro.
+//Classe responsável por gerenciar a estrutura, estado e validações de um tabuleiro genérico (NxM).
 //A matriz 'cells' é estritamente privada. Nenhuma classe externa modifica o tabuleiro diretamente; toda alteração ocorre via métodos da própria classe.
-//Validação de Regras do Espaço: O tabuleiro responde se uma posição é válida ou vazia (validação de regras do espaço).
+//Desacoplamento: Não possui regras específicas de nenhum jogo (como condições de vitória), apenas gerencia o espaço e as peças.
 
 public class Board {
-    private static final int SIZE = 3;
-    private final char[][] cells = new char[SIZE][SIZE];
+    private final int rows;
+    private final int columns;
+    private final char[][] cells;
 
-    //Construtor do tabuleiro. Inicializa todas as células com espaço em branco.
-    public Board() {
-        for (int row = 0; row < SIZE; row++) {
-            for (int column = 0; column < SIZE; column++) {
-                cells[row][column] = ' ';
+    //Construtor do tabuleiro dinâmico. Inicializa a matriz com as dimensões informadas e preenche com espaços em branco.
+    public Board(int rows, int columns) {
+        if (rows <= 0 || columns <= 0) {
+            throw new IllegalArgumentException("As dimensões do tabuleiro devem ser maiores que zero.");
+        }
+        this.rows = rows;
+        this.columns = columns;
+        this.cells = new char[rows][columns];
+
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < columns; c++) {
+                cells[r][c] = ' ';
             }
         }
     }
 
-    //Verifica se a coordenada recebida está dentro dos limites da matriz.
-    public boolean isInside(Position position) {
-        return position.getRow() >= 0 && position.getRow() < SIZE
-            && position.getColumn() >= 0 && position.getColumn() < SIZE;
+    //Retorna a quantidade de linhas do tabuleiro.
+    public int getRows() {
+        return rows;
     }
 
-    //Verifica se a posição recebida está livre para receber uma jogada.
+    //Retorna a quantidade de colunas do tabuleiro.
+    public int getColumns() {
+        return columns;
+    }
+
+    //Verifica se a coordenada recebida está dentro dos limites da matriz.
+    public boolean isInside(Position position) {
+        if (position == null) {
+            return false;
+        }
+        return position.getRow() >= 0 && position.getRow() < rows
+            && position.getColumn() >= 0 && position.getColumn() < columns;
+    }
+
+    //Verifica se a posição recebida está dentro dos limites e livre para receber uma jogada.
     public boolean isEmpty(Position position) {
         return isInside(position)
             && cells[position.getRow()][position.getColumn()] == ' ';
+    }
+
+    //Retorna o símbolo armazenado na posição informada (ou espaço em branco se estiver vazia).
+    public char getPiece(Position position) {
+        if (!isInside(position)) {
+            throw new IndexOutOfBoundsException("Posição fora dos limites do tabuleiro.");
+        }
+        return cells[position.getRow()][position.getColumn()];
     }
 
     //Insere o símbolo do jogador na posição especificada, caso esteja vazia.
@@ -36,28 +65,11 @@ public class Board {
         return true;
     }
 
-    //Checa se o símbolo informado formou uma linha, coluna ou diagonal completa.
-    public boolean hasWinningLine(char symbol) {
-        for (int i = 0; i < SIZE; i++) {
-            // Checagem de linhas
-            if (cells[i][0] == symbol && cells[i][1] == symbol && cells[i][2] == symbol) {
-                return true;
-            }
-            // Checagem de colunas
-            if (cells[0][i] == symbol && cells[1][i] == symbol && cells[2][i] == symbol) {
-                return true;
-            }
-        }
-        // Checagem das diagonais (principal e secundária)
-        return (cells[0][0] == symbol && cells[1][1] == symbol && cells[2][2] == symbol)
-            || (cells[0][2] == symbol && cells[1][1] == symbol && cells[2][0] == symbol);
-    }
-
     //Verifica se todas as células do tabuleiro foram preenchidas (condição de empate).
     public boolean isFull() {
-        for (int row = 0; row < SIZE; row++) {
-            for (int column = 0; column < SIZE; column++) {
-                if (cells[row][column] == ' ') {
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < columns; c++) {
+                if (cells[r][c] == ' ') {
                     return false;
                 }
             }
@@ -65,21 +77,38 @@ public class Board {
         return true;
     }
 
-    //Renderiza o tabuleiro no terminal de forma visual.
+    //Renderiza o tabuleiro no terminal adaptando-se dinamicamente a qualquer tamanho (rows x columns).
     public void display() {
         System.out.println();
-        System.out.println("    1   2   3");
-        for (int row = 0; row < SIZE; row++) {
-            System.out.printf("%d   %c | %c | %c%n", row + 1,
-                printable(cells[row][0]), printable(cells[row][1]), printable(cells[row][2]));
-            if (row < SIZE - 1) {
-                System.out.println("   ---+---+---");
-            }
+
+        // Cabeçalho dinâmico com os índices das colunas
+        System.out.print("    ");
+        for (int c = 1; c <= columns; c++) {
+            System.out.printf("%-4d", c);
         }
         System.out.println();
-    }
 
-    private char printable(char cell) {
-        return cell == ' ' ? ' ' : cell;
+        for (int r = 0; r < rows; r++) {
+            // Linha separadora superior
+            System.out.print("  +");
+            for (int c = 0; c < columns; c++) {
+                System.out.print("---+");
+            }
+            System.out.println();
+
+            // Conteúdo da linha com índice à esquerda
+            System.out.printf("%-2d|", r + 1);
+            for (int c = 0; c < columns; c++) {
+                System.out.printf(" %c |", cells[r][c]);
+            }
+            System.out.println();
+        }
+
+        // Linha separadora inferior
+        System.out.print("  +");
+        for (int c = 0; c < columns; c++) {
+            System.out.print("---+");
+        }
+        System.out.println("\n");
     }
 }
