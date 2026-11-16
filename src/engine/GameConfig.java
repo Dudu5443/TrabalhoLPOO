@@ -12,7 +12,9 @@ public class GameConfig {
     private final String gameName;
     private final int rows;
     private final int columns;
+    private final boolean allowCustomBoardSize;
     private final int playerCount;
+    private final boolean allowCustomPlayerCount;
     private final List<Character> symbols;
     private final String placementType;
     private final PlacementRule placementRule;
@@ -22,7 +24,9 @@ public class GameConfig {
             String gameName,
             int rows,
             int columns,
+            boolean allowCustomBoardSize,
             int playerCount,
+            boolean allowCustomPlayerCount,
             List<Character> symbols,
             String placementType,
             PlacementRule placementRule,
@@ -30,7 +34,9 @@ public class GameConfig {
         this.gameName = gameName;
         this.rows = rows;
         this.columns = columns;
+        this.allowCustomBoardSize = allowCustomBoardSize;
         this.playerCount = playerCount;
+        this.allowCustomPlayerCount = allowCustomPlayerCount;
         this.symbols = Collections.unmodifiableList(symbols);
         this.placementType = placementType;
         this.placementRule = placementRule;
@@ -49,8 +55,16 @@ public class GameConfig {
         return columns;
     }
 
+    public boolean isAllowCustomBoardSize() {
+        return allowCustomBoardSize;
+    }
+
     public int getPlayerCount() {
         return playerCount;
+    }
+
+    public boolean isAllowCustomPlayerCount() {
+        return allowCustomPlayerCount;
     }
 
     public List<Character> getSymbols() {
@@ -69,7 +83,7 @@ public class GameConfig {
         return winCondition;
     }
 
-    //Retorna uma nova configuração com outras dimensões de tabuleiro, preservando jogadores, símbolos e regras do jogo.
+    //Retorna uma nova configuração com outras dimensões de tabuleiro.
     public GameConfig withBoardSize(int newRows, int newColumns) {
         if (newRows <= 0 || newColumns <= 0) {
             throw new IllegalArgumentException("As dimensões devem ser maiores que zero.");
@@ -78,7 +92,30 @@ public class GameConfig {
             gameName,
             newRows,
             newColumns,
+            allowCustomBoardSize,
             playerCount,
+            allowCustomPlayerCount,
+            symbols,
+            placementType,
+            placementRule,
+            winCondition
+        );
+    }
+
+    //Retorna uma nova configuração com a quantidade de jogadores escolhida pelo usuário.
+    public GameConfig withPlayerCount(int newPlayerCount) {
+        if (newPlayerCount < 2 || newPlayerCount > symbols.size()) {
+            throw new IllegalArgumentException(
+                "A quantidade de jogadores deve estar entre 2 e " + symbols.size() + "."
+            );
+        }
+        return new GameConfig(
+            gameName,
+            rows,
+            columns,
+            allowCustomBoardSize,
+            newPlayerCount,
+            allowCustomPlayerCount,
             symbols,
             placementType,
             placementRule,

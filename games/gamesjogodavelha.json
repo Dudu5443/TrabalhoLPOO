@@ -2,11 +2,13 @@
   "game": "Jogo da Velha",
   "board": {
     "rows": 3,
-    "columns": 3
+    "columns": 3,
+    "allowCustomBoardSize": true
   },
   "players": {
     "count": 2,
-    "symbols": ["X", "O"]
+    "allowCustomPlayerCount": true,
+    "symbols": ["X", "O", "#", "@", "+"]
   },
   "rules": {
     "placement": "EMPTY_POSITION",

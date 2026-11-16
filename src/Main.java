@@ -1,4 +1,5 @@
 import engine.*;
+import engine.SquareSizeCommand;
 import exceptions.InvalidConfigurationException;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,14 +13,13 @@ import java.util.stream.Stream;
 import model.Player;
 
 //Ponto de entrada da aplicação.
-//Responsabilidade: Listar dinamicamente os jogos da pasta 'games/', permitir personalizar as dimensões do tabuleiro e iniciar a GameEngine.
+//Responsabilidade: Listar dinamicamente os jogos da pasta 'games/', aplicar personalizações e iniciar a GameEngine.
 
 public class Main {
-    private static final int MAX_DIMENSION = 50;
-
     public static void main(String[] args) {
         try (Scanner scanner = new Scanner(System.in)) {
             GameLoader loader = new GameLoader();
+            SquareSizeCommand squareSizeCommand = new SquareSizeCommand();
             GameEngine engine = new GameEngine(scanner);
             Path gamesDir = Paths.get("games");
 
@@ -53,7 +53,23 @@ public class Main {
 
                 try {
                     GameConfig config = loader.load(selectedFile);
-                    config = customizeBoardSize(scanner, config);
+
+                    System.out.println("\nConfiguração padrão: "
+                            + config.getRows() + "x" + config.getColumns());
+                    System.out.println("Para alterar, digite 'squaresize 5' "
+                            + "ou 'squaresize 6x8'.");
+                    System.out.print("Novo tamanho (ENTER para manter o padrão): ");
+
+                    while (true) {
+                        String command = scanner.nextLine();
+                        try {
+                            config = squareSizeCommand.apply(command, config);
+                            break;
+                        } catch (InvalidConfigurationException exception) {
+                            System.out.println(exception.getMessage());
+                            System.out.print("Digite novamente ou ENTER para manter o padrão: ");
+                        }
+                    }
 
                     List<Player> players = createPlayers(scanner, config);
                     engine.start(config, players);
@@ -61,39 +77,6 @@ public class Main {
                 } catch (InvalidConfigurationException exception) {
                     System.out.println("Erro na configuração: " + exception.getMessage());
                 }
-            }
-        }
-    }
-
-    //Permite que o jogador escolha livremente a quantidade de linhas e colunas ou mantenha o padrão do JSON.
-    private static GameConfig customizeBoardSize(Scanner scanner, GameConfig config) {
-        System.out.printf("%nTamanho padrão do tabuleiro: %dx%d%n", config.getRows(), config.getColumns());
-        System.out.print("Deseja alterar o tamanho do tabuleiro? (s/N): ");
-        String answer = scanner.nextLine().trim();
-
-        if (!answer.equalsIgnoreCase("s") && !answer.equalsIgnoreCase("sim")) {
-            return config;
-        }
-
-        int rows = readDimension(scanner, "Informe o número de linhas (1-" + MAX_DIMENSION + "): ");
-        int columns = readDimension(scanner, "Informe o número de colunas (1-" + MAX_DIMENSION + "): ");
-
-        return config.withBoardSize(rows, columns);
-    }
-
-    //Lê e valida uma dimensão inteira entre 1 e MAX_DIMENSION.
-    private static int readDimension(Scanner scanner, String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            String input = scanner.nextLine().trim();
-            try {
-                int value = Integer.parseInt(input);
-                if (value >= 1 && value <= MAX_DIMENSION) {
-                    return value;
-                }
-                System.out.println("O valor deve estar entre 1 e " + MAX_DIMENSION + ".");
-            } catch (NumberFormatException exception) {
-                System.out.println("Entrada inválida. Digite um número inteiro.");
             }
         }
     }
