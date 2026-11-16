@@ -25,8 +25,7 @@ O projeto está organizado em pacotes dentro de `src/`, enquanto os arquivos com
     ├── engine/
     │   ├── GameConfig.java
     │   ├── GameEngine.java
-    │   ├── GameLoader.java
-    │   └── SquareSizeCommand.java
+    │   └── GameLoader.java
     ├── exceptions/
     │   ├── InvalidConfigurationException.java
     │   └── InvalidMoveException.java
@@ -44,11 +43,10 @@ O projeto está organizado em pacotes dentro de `src/`, enquanto os arquivos com
 
 | Arquivo / Pacote | Responsabilidade |
 |---|---|
-| `src/Main.java` | Apresenta o menu, carrega a configuração, cria os jogadores e inicia a engine. |
+| `src/Main.java` | Apresenta o menu dinâmico, carrega a configuração, aplica personalizações, cria os jogadores e inicia a engine. |
 | `src/engine/GameEngine.java` | Controla o fluxo da partida, turnos, jogadas, vitória e empate, sem conter regras específicas de um jogo. |
-| `src/engine/GameConfig.java` | Armazena as configurações carregadas do JSON e permite criar uma configuração com novas dimensões. |
+| `src/engine/GameConfig.java` | Armazena as configurações carregadas do JSON e permite criar configurações personalizadas com novas dimensões ou quantidade de jogadores. |
 | `src/engine/GameLoader.java` | Lê e valida os arquivos JSON e instancia as regras solicitadas. |
-| `src/engine/SquareSizeCommand.java` | Interpreta o comando `squaresize` para alterar o tamanho do tabuleiro. |
 | `src/model/Board.java` | Gerencia a matriz, as posições, as peças e a exibição do tabuleiro. |
 | `src/model/Position.java` | Representa as coordenadas de uma jogada. |
 | `src/model/Player.java` | Representa um jogador, seu nome e seu símbolo. |
@@ -66,42 +64,35 @@ A antiga classe `JogoDaVelha.java` foi removida. A coordenação da partida agor
 
 ## 2. Arquitetura e fluxo de execução
 
-1. `Main` apresenta o menu e recebe a escolha do jogo.
+1. `Main` lê dinamicamente os arquivos `.json` da pasta `games/` e exibe o menu.
 2. `GameLoader` carrega o JSON correspondente e cria um `GameConfig`.
-3. `SquareSizeCommand` pode modificar as dimensões antes da partida.
+3. Caso permitido pelo JSON (`allowCustomBoardSize` e `allowCustomPlayerCount`), o usuário pode personalizar as dimensões do tabuleiro e o número de jogadores antes da partida.
 4. `Main` cria os jogadores usando a quantidade e os símbolos definidos no JSON.
 5. `GameEngine` cria o `Board` e inicia o ciclo de jogadas.
 6. A `PlacementRule` aplica cada jogada conforme a mecânica do jogo.
 7. A `WinCondition` verifica se algum jogador venceu.
 8. A engine encerra a partida em caso de vitória ou empate.
 
-## 3. Comando squaresize
+## 3. Personalização em tempo de execução
 
-O comando `squaresize` permite alterar as dimensões do tabuleiro antes do início da partida. Ele não altera o arquivo JSON original: a mudança vale somente para a partida iniciada naquela execução.
+Quando habilitado no JSON do jogo, o usuário pode alterar antes do início da partida:
+- **Dimensões do tabuleiro (`allowCustomBoardSize`)**: permite definir livremente a quantidade de linhas e colunas (de 1 até 50).
+- **Quantidade de jogadores (`allowCustomPlayerCount`)**: permite definir livremente o número de participantes (de 2 até o total de símbolos disponíveis no JSON).
 
-### Formatos aceitos
+Essas alterações não modificam o arquivo JSON original: valem somente para a partida iniciada naquela execução. Pressionar `N` (ou `ENTER`) mantém os valores padrão definidos no JSON.
 
-| Comando | Resultado |
-|---|---|
-| `squaresize 5` | Tabuleiro quadrado de 5 linhas por 5 colunas. |
-| `squaresize 8` | Tabuleiro quadrado de 8 linhas por 8 colunas. |
-| `squaresize 6x8` | Tabuleiro retangular de 6 linhas por 8 colunas. |
-| `squaresize 6 8` | Tabuleiro retangular de 6 linhas por 8 colunas. |
-
-As dimensões aceitas vão de 1 até 50 em cada lado. Pressionar ENTER mantém o tamanho padrão definido no JSON.
-
-**Importante:** o comando altera somente o tamanho físico do tabuleiro. As demais regras permanecem conforme o JSON. Por exemplo, o Jogo da Velha continua exigindo alinhamento de 3 peças e o Connect Four continua exigindo alinhamento de 4 peças.
+**Importante:** a personalização altera apenas o tamanho físico do tabuleiro e o número de jogadores. As regras de posicionamento e de vitória permanecem conforme o JSON (por exemplo, o Jogo da Velha continua exigindo alinhamento de 3 peças e o Connect Four de 4 peças).
 
 ## 4. Configurações JSON
 
 Os arquivos JSON definem:
-- nome do jogo;
-- quantidade de linhas e colunas;
-- quantidade de jogadores e símbolos;
+- nome do jogo (`game`);
+- quantidade padrão de linhas e colunas (`rows`, `columns`) e permissão para redimensionamento (`allowCustomBoardSize`);
+- quantidade padrão de jogadores (`count`), permissão para alterar o total de participantes (`allowCustomPlayerCount`) e lista de símbolos (`symbols`);
 - regra de posicionamento (`EMPTY_POSITION` ou `GRAVITY`);
-- condição de vitória (`ALIGNMENT`) e quantidade de peças alinhadas.
+- condição de vitória (`ALIGNMENT`) e quantidade de peças alinhadas (`quantity`).
 
-Para criar outro jogo compatível, pode-se adicionar um novo JSON com essas propriedades na pasta `games/` e incluir sua opção no menu de `Main.java`, desde que utilize regras já implementadas.
+Para criar outro jogo compatível, basta adicionar um novo arquivo `.json` com essas propriedades na pasta `games/` — o menu o detectará automaticamente sem necessidade de alterar `Main.java`.
 
 ## 5. Como compilar e executar
 
@@ -117,16 +108,16 @@ Para compilar o código-fonte e gerar os arquivos `.class` organizados por pacot
 javac -d bin -sourcepath src src/Main.java
 ```
 
-* **`-d bin`**: define `bin` como diretório de destino dos arquivos `.class`.
-* **`-sourcepath src`**: indica onde localizar os pacotes internos (`engine`, `exceptions`, `model`, `rules`).
+- **`-d bin`**: define `bin` como diretório de destino dos arquivos `.class`.
+- **`-sourcepath src`**: indica onde localizar os pacotes internos (`engine`, `exceptions`, `model`, `rules`).
 
 **Alternativas no Windows (compilando todos os `.java` explicitamente):**
 
-* **PowerShell:**
+- **PowerShell:**
   ```powershell
   javac -d bin (Get-ChildItem -Recurse -Filter *.java src).FullName
   ```
-* **CMD (Prompt de Comando):**
+- **CMD (Prompt de Comando):**
   ```cmd
   dir /s /B src\*.java > sources.txt && javac -d bin @sources.txt && del sources.txt
   ```
@@ -139,7 +130,7 @@ Ainda na **pasta raiz do projeto** (para que os caminhos relativos da pasta `gam
 java -cp bin Main
 ```
 
-* **`-cp bin`**: informa à JVM onde encontrar a classe `Main` e os pacotes compilados.
+- **`-cp bin`**: informa à JVM onde encontrar a classe `Main` e os pacotes compilados.
 
 ## 6. Diagrama de classes
 
@@ -156,17 +147,17 @@ classDiagram
         -String gameName
         -int rows
         -int columns
+        -boolean allowCustomBoardSize
         -int playerCount
+        -boolean allowCustomPlayerCount
         -List~Character~ symbols
         -PlacementRule placementRule
         -WinCondition winCondition
         +withBoardSize(int, int) GameConfig
+        +withPlayerCount(int) GameConfig
     }
     class GameLoader {
         +load(Path) GameConfig
-    }
-    class SquareSizeCommand {
-        +apply(String, GameConfig) GameConfig
     }
     class Board {
         -int rows
@@ -197,7 +188,6 @@ classDiagram
     class AlignmentWinCondition
 
     Main --> GameLoader
-    Main --> SquareSizeCommand
     Main --> GameEngine
     Main --> Player
     GameLoader --> GameConfig
