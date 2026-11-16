@@ -1,14 +1,12 @@
+package engine;
+
+import exceptions.InvalidConfigurationException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Interpreta o comando squaresize.
- *
- * Formatos aceitos:
- *   squaresize 5       -> tabuleiro quadrado 5x5
- *   squaresize 6x8     -> tabuleiro retangular 6x8
- *   squaresize 6 8     -> tabuleiro retangular 6x8
- */
+//Interpreta e aplica o comando 'squaresize' para personalizar as dimensões do tabuleiro antes da partida.
+//Formatos aceitos: 'squaresize 5' (5x5), 'squaresize 6x8' (6x8) ou 'squaresize 6 8' (6x8).
+
 public class SquareSizeCommand {
     private static final int MAX_DIMENSION = 50;
 
