@@ -1,11 +1,15 @@
+package engine;
+
+import exceptions.InvalidMoveException;
 import java.util.List;
 import java.util.Scanner;
+import model.Board;
+import model.Player;
+import model.Position;
 
-/**
- * Motor genérico de execução.
- * Não implementa regras de um jogo específico: utiliza as regras recebidas
- * por meio de GameConfig, PlacementRule e WinCondition.
- */
+//Motor genérico de execução da partida.
+//Polimorfismo e Desacoplamento: Não implementa regras de um jogo específico; delega o posicionamento para PlacementRule e a vitória para WinCondition.
+
 public class GameEngine {
     private final Scanner scanner;
 
@@ -13,6 +17,7 @@ public class GameEngine {
         this.scanner = scanner;
     }
 
+    //Inicia e executa o loop principal da partida até haver um vencedor ou empate.
     public void start(GameConfig config, List<Player> players) {
         Board board = new Board(config.getRows(), config.getColumns());
         int currentPlayerIndex = 0;
@@ -54,10 +59,7 @@ public class GameEngine {
         }
     }
 
-    /**
-     * Solicita a jogada de acordo com a mecânica definida na configuração:
-     * posicionamento livre recebe linha e coluna; gravidade recebe coluna.
-     */
+    //Solicita a jogada de acordo com a mecânica definida na configuração (livre recebe linha e coluna; gravidade recebe apenas coluna).
     private Position requestPosition(GameConfig config, Board board) {
         while (true) {
             if ("GRAVITY".equalsIgnoreCase(config.getPlacementType())) {
@@ -71,6 +73,7 @@ public class GameEngine {
         }
     }
 
+    //Garante a leitura segura de números inteiros no terminal.
     private int readInteger(String prompt) {
         while (true) {
             System.out.print(prompt);
