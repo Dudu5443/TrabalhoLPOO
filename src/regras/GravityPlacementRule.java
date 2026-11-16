@@ -1,3 +1,9 @@
+package rules;
+
+import exceptions.InvalidMoveException;
+import model.Board;
+import model.Position;
+
 //Implementação da regra de posicionamento com gravidade (ex: Connect Four / Ligue 4).
 //O jogador escolhe apenas a coluna desejada e a peça cai automaticamente até a linha vazia mais baixa disponível.
 

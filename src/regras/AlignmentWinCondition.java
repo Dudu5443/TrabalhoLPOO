@@ -1,3 +1,8 @@
+package rules;
+
+import model.Board;
+import model.Position;
+
 //Implementação de condição de vitória baseada no alinhamento consecutivo de N peças (horizontal, vertical ou diagonais).
 //Generalização: Funciona dinamicamente para qualquer tamanho de tabuleiro e qualquer quantidade alvo (ex: 3 no Jogo da Velha, 4 no Connect Four, 5 no Gomoku).
 

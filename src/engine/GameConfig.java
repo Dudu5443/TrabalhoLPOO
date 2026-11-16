@@ -1,5 +1,9 @@
+package engine;
+
 import java.util.Collections;
 import java.util.List;
+import rules.PlacementRule;
+import rules.WinCondition;
 
 //Classe que encapsula todos os dados carregados e validados a partir do arquivo de configuração JSON.
 //Separação de Responsabilidades: Separa os metadados da configuração da execução da partida na GameEngine.
