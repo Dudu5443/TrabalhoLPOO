@@ -1,3 +1,6 @@
+package engine;
+
+import exceptions.InvalidConfigurationException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -5,6 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import rules.AlignmentWinCondition;
+import rules.EmptyCellPlacementRule;
+import rules.GravityPlacementRule;
+import rules.PlacementRule;
+import rules.WinCondition;
 
 //Classe responsável por ler o arquivo JSON, validar seus parâmetros e instanciar as regras polimórficas correspondentes.
 //Fábrica / Carregador: Traduz texto estruturado (JSON) em objetos de domínio prontos para a Engine.

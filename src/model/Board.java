@@ -1,3 +1,5 @@
+package model;
+
 //Classe responsável por gerenciar a estrutura, estado e validações de um tabuleiro genérico (NxM).
 //A matriz 'cells' é estritamente privada. Nenhuma classe externa modifica o tabuleiro diretamente; toda alteração ocorre via métodos da própria classe.
 //Desacoplamento: Não possui regras específicas de nenhum jogo (como condições de vitória), apenas gerencia o espaço e as peças.

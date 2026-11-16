@@ -1,3 +1,7 @@
+package rules;
+
+import model.Board;
+
 //Interface que define o contrato para as condições de vitória da Engine.
 //Polimorfismo: Desacopla a verificação de vitória do tabuleiro, permitindo suportar diferentes objetivos de jogo no futuro.
 

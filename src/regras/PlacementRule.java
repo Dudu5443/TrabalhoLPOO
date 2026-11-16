@@ -1,3 +1,9 @@
+package rules;
+
+import exceptions.InvalidMoveException;
+import model.Board;
+import model.Position;
+
 //Interface que define o contrato para as regras de posicionamento de peças no tabuleiro.
 //Polimorfismo: Permite que a GameEngine execute diferentes mecânicas de jogada (como clique livre ou gravidade) sem conhecer a implementação concreta.
 

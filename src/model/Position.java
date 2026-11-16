@@ -1,3 +1,5 @@
+package model;
+
 //Classe que representa uma coordenada espacial (linha, coluna) dentro do tabuleiro
 //Os atributos row e column são 'final', garantindo que uma posição criada não seja alterada indesejadamente.
 //Uso do encapsulamento, isto é, atributos privados acessíveis apenas por getters.

@@ -1,3 +1,9 @@
+package rules;
+
+import exceptions.InvalidMoveException;
+import model.Board;
+import model.Position;
+
 //Implementação da regra de posicionamento livre (ex: Jogo da Velha, Gomoku).
 //A peça é colocada exatamente na linha e coluna solicitadas, desde que a célula esteja dentro dos limites e vazia.
 
