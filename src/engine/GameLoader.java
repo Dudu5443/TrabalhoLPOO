@@ -31,7 +31,9 @@ public class GameLoader {
         String gameName = extractString(content, "game");
         int rows = extractInt(content, "rows");
         int columns = extractInt(content, "columns");
+        boolean allowCustomBoardSize = extractBoolean(content, "allowCustomBoardSize", false);
         int playerCount = extractInt(content, "count");
+        boolean allowCustomPlayerCount = extractBoolean(content, "allowCustomPlayerCount", false);
         List<Character> symbols = extractSymbols(content);
         String placementType = extractString(content, "placement");
         String winType = extractString(content, "type");
@@ -59,7 +61,9 @@ public class GameLoader {
             gameName,
             rows,
             columns,
+            allowCustomBoardSize,
             playerCount,
+            allowCustomPlayerCount,
             symbols,
             placementType,
             placementRule,
@@ -111,6 +115,16 @@ public class GameLoader {
             throw new InvalidConfigurationException("Campo numérico obrigatório '" + key + "' ausente ou inválido no JSON.");
         }
         return Integer.parseInt(matcher.group(1));
+    }
+
+    //Extrai um valor booleano opcional do JSON, retornando o valor padrão caso a chave não exista.
+    private boolean extractBoolean(String json, String key, boolean defaultValue) {
+        Pattern pattern = Pattern.compile("\"" + key + "\"\\s*:\\s*(true|false)", Pattern.CASE_INSENSITIVE);
+        Matcher matcher = pattern.matcher(json);
+        if (!matcher.find()) {
+            return defaultValue;
+        }
+        return Boolean.parseBoolean(matcher.group(1));
     }
 
     //Extrai a lista de símbolos dos jogadores (ex: "symbols": ["X", "O"]).

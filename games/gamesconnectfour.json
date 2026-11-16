@@ -2,11 +2,13 @@
   "game": "Connect Four",
   "board": {
     "rows": 6,
-    "columns": 7
+    "columns": 7,
+    "allowCustomBoardSize": true
   },
   "players": {
     "count": 2,
-    "symbols": ["X", "O"]
+    "allowCustomPlayerCount": true,
+    "symbols": ["X", "O", "#", "@", "+"]
   },
   "rules": {
     "placement": "GRAVITY",
