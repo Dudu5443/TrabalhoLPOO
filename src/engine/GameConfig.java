@@ -1,9 +1,5 @@
-package engine;
-
 import java.util.Collections;
 import java.util.List;
-import rules.PlacementRule;
-import rules.WinCondition;
 
 //Classe que encapsula todos os dados carregados e validados a partir do arquivo de configuração JSON.
 //Separação de Responsabilidades: Separa os metadados da configuração da execução da partida na GameEngine.
@@ -68,4 +64,24 @@ public class GameConfig {
     public WinCondition getWinCondition() {
         return winCondition;
     }
+    /**
+     * Retorna uma nova configuração com outras dimensões de tabuleiro,
+     * preservando jogadores, símbolos e regras do jogo.
+     */
+    public GameConfig withBoardSize(int newRows, int newColumns) {
+        if (newRows <= 0 || newColumns <= 0) {
+            throw new IllegalArgumentException("As dimensões devem ser maiores que zero.");
+        }
+        return new GameConfig(
+            gameName,
+            newRows,
+            newColumns,
+            playerCount,
+            symbols,
+            placementType,
+            placementRule,
+            winCondition
+        );
+    }
+
 }
