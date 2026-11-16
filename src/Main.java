@@ -1,7 +1,4 @@
-import engine.GameConfig;
-import engine.GameEngine;
-import engine.GameLoader;
-import engine.SquareSizeCommand;
+import engine.*;
 import exceptions.InvalidConfigurationException;
 import java.io.IOException;
 import java.nio.file.Files;
