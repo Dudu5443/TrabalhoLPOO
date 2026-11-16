@@ -8,7 +8,7 @@
   "players": {
     "count": 2,
     "allowCustomPlayerCount": true,
-    "symbols": ["X", "O", "#", "@", "+"]
+    "symbols":  ["X", "O", "#", "@", "+", "*", "%", "&"]
   },
   "rules": {
     "placement": "EMPTY_POSITION",

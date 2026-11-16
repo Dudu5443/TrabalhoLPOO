@@ -6,8 +6,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 import java.util.stream.Stream;
 import model.Player;
 
@@ -16,6 +18,7 @@ import model.Player;
 
 public class Main {
     private static final int MAX_DIMENSION = 50;
+    private static final char[] FALLBACK_SYMBOLS = {'X', 'O', '#', '@', '+', '*', '%', '&'};
 
     public static void main(String[] args) {
         try (Scanner scanner = new Scanner(System.in)) {
@@ -72,9 +75,10 @@ public class Main {
         }
     }
 
-    //Permite ao jogador escolher livremente o número de linhas e colunas quando habilitado no JSON.
+    //Permite ao jogador escolher livremente o número de linhas, colunas e peças para vencer.
     private static GameConfig customizeBoardSize(Scanner scanner, GameConfig config) {
-        System.out.printf("%nTamanho padrão do tabuleiro: %dx%d%n", config.getRows(), config.getColumns());
+        System.out.printf("%nTamanho padrão: %dx%d (Vitória: %d peças alinhadas)%n",
+                config.getRows(), config.getColumns(), config.getWinQuantity());
         System.out.print("Deseja alterar o tamanho do tabuleiro? (s/N): ");
         String answer = scanner.nextLine().trim();
 
@@ -85,13 +89,32 @@ public class Main {
         int rows = readDimension(scanner, "Quantidade de linhas (1-" + MAX_DIMENSION + "): ");
         int columns = readDimension(scanner, "Quantidade de colunas (1-" + MAX_DIMENSION + "): ");
 
-        return config.withBoardSize(rows, columns);
+        GameConfig updated = config.withBoardSize(rows, columns);
+
+        int maxWin = Math.min(rows, columns);
+        if (maxWin >= 2) {
+            System.out.printf("Peças alinhadas para vencer ajustadas para: %d%n", updated.getWinQuantity());
+            System.out.print("Deseja alterar a quantidade de peças para vencer? (s/N): ");
+            String changeWin = scanner.nextLine().trim();
+            if (changeWin.equalsIgnoreCase("s") || changeWin.equalsIgnoreCase("sim")) {
+                while (true) {
+                    int qty = readInt(scanner, "Peças alinhadas para vencer (2-" + maxWin + "): ");
+                    if (qty >= 2 && qty <= maxWin) {
+                        updated = updated.withWinQuantity(qty);
+                        break;
+                    }
+                    System.out.println("Valor inválido! Escolha entre 2 e " + maxWin + ".");
+                }
+            }
+        }
+
+        return updated;
     }
 
     //Permite ao jogador escolher a quantidade de participantes quando habilitado no JSON.
     private static GameConfig customizePlayerCount(Scanner scanner, GameConfig config) {
-        int maxPlayers = config.getSymbols().size();
-        System.out.printf("%nQuantidade padrão de jogadores: %d (Máximo suportado: %d)%n",
+        int maxPlayers = Math.max(config.getSymbols().size(), FALLBACK_SYMBOLS.length);
+        System.out.printf("%nQuantidade padrão de jogadores: %d (Máximo: %d)%n",
                 config.getPlayerCount(), maxPlayers);
         System.out.print("Deseja alterar a quantidade de jogadores? (s/N): ");
         String answer = scanner.nextLine().trim();
@@ -109,7 +132,6 @@ public class Main {
         }
     }
 
-    //Lê e valida uma dimensão dentro dos limites permitidos.
     private static int readDimension(Scanner scanner, String prompt) {
         while (true) {
             int value = readInt(scanner, prompt);
@@ -120,7 +142,6 @@ public class Main {
         }
     }
 
-    //Lista todos os arquivos .json disponíveis no diretório de jogos sem hardcode de nomes.
     private static List<Path> listGameFiles(Path dir) {
         if (!Files.exists(dir) || !Files.isDirectory(dir)) {
             return List.of();
@@ -136,7 +157,6 @@ public class Main {
         }
     }
 
-    //Garante a leitura segura de um número inteiro no terminal.
     private static int readInt(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -149,24 +169,64 @@ public class Main {
         }
     }
 
-    //Cria a lista de jogadores com nomes validados e os símbolos definidos no JSON.
+    //Cria a lista completa de N jogadores com símbolos distintos (do JSON ou extras se houver mais jogadores).
     private static List<Player> createPlayers(Scanner scanner, GameConfig config) {
         List<Player> players = new ArrayList<>();
+        Set<Character> usedSymbols = new HashSet<>();
         System.out.println();
 
         for (int i = 0; i < config.getPlayerCount(); i++) {
-            System.out.print("Nome do jogador " + (i + 1)
-                    + " (" + config.getSymbols().get(i) + "): ");
-            String name = scanner.nextLine().trim();
+            char defaultSymbol = resolveSymbolForIndex(i, config.getSymbols(), usedSymbols);
 
+            System.out.print("Nome do jogador " + (i + 1) + " (símbolo padrão '" + defaultSymbol + "'): ");
+            String name = scanner.nextLine().trim();
             while (name.isEmpty()) {
                 System.out.print("O nome não pode ficar vazio. Digite novamente: ");
                 name = scanner.nextLine().trim();
             }
 
-            players.add(new Player(name, config.getSymbols().get(i)));
+            System.out.print("Símbolo para " + name + " (ENTER para '" + defaultSymbol + "'): ");
+            String symbolInput = scanner.nextLine().trim();
+            char chosenSymbol = defaultSymbol;
+
+            while (!symbolInput.isEmpty()) {
+                if (symbolInput.length() != 1) {
+                    System.out.print("Digite apenas 1 caractere (ou ENTER para '" + defaultSymbol + "'): ");
+                    symbolInput = scanner.nextLine().trim();
+                    continue;
+                }
+                char candidate = symbolInput.charAt(0);
+                if (usedSymbols.contains(candidate)) {
+                    System.out.print("Símbolo '" + candidate + "' já está em uso! Escolha outro: ");
+                    symbolInput = scanner.nextLine().trim();
+                    continue;
+                }
+                chosenSymbol = candidate;
+                break;
+            }
+
+            usedSymbols.add(chosenSymbol);
+            players.add(new Player(name, chosenSymbol));
         }
 
         return players;
+    }
+
+    //Obtém o símbolo correspondente ao índice do jogador sem estourar o limite da lista do JSON.
+    private static char resolveSymbolForIndex(int index, List<Character> jsonSymbols, Set<Character> usedSymbols) {
+        if (index < jsonSymbols.size() && !usedSymbols.contains(jsonSymbols.get(index))) {
+            return jsonSymbols.get(index);
+        }
+        for (char c : jsonSymbols) {
+            if (!usedSymbols.contains(c)) {
+                return c;
+            }
+        }
+        for (char c : FALLBACK_SYMBOLS) {
+            if (!usedSymbols.contains(c)) {
+                return c;
+            }
+        }
+        return (char) ('A' + index);
     }
 }
