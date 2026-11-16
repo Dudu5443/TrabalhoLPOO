@@ -7,8 +7,8 @@
   },
   "players": {
     "count": 2,
-    "allowCustomPlayerCount": true,
-    "symbols": ["X", "O", "#", "@", "+"]
+    "allowCustomP'layerCount": true,
+    "symbols": ["X", "O", "#", "@", "+", "*", "%", "&"]
   },
   "rules": {
     "placement": "GRAVITY",

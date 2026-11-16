@@ -67,11 +67,12 @@ public class GameLoader {
             symbols,
             placementType,
             placementRule,
+            winType,
+            winQuantity,
             winCondition
         );
     }
 
-    //Instancia a regra de posicionamento de acordo com o identificador textual do JSON.
     private PlacementRule createPlacementRule(String type) throws InvalidConfigurationException {
         return switch (type.toUpperCase()) {
             case "EMPTY_POSITION" -> new EmptyCellPlacementRule();
@@ -82,7 +83,6 @@ public class GameLoader {
         };
     }
 
-    //Instancia a condição de vitória de acordo com o identificador textual do JSON.
     private WinCondition createWinCondition(String type, int quantity) throws InvalidConfigurationException {
         if (quantity <= 0) {
             throw new InvalidConfigurationException(
@@ -97,7 +97,6 @@ public class GameLoader {
         };
     }
 
-    //Extrai o valor textual de uma chave JSON simples (ex: "game": "Jogo da Velha").
     private String extractString(String json, String key) throws InvalidConfigurationException {
         Pattern pattern = Pattern.compile("\"" + key + "\"\\s*:\\s*\"([^\"]*)\"");
         Matcher matcher = pattern.matcher(json);
@@ -107,7 +106,6 @@ public class GameLoader {
         return matcher.group(1);
     }
 
-    //Extrai o valor inteiro de uma chave JSON (ex: "rows": 3 ou "rows": -3).
     private int extractInt(String json, String key) throws InvalidConfigurationException {
         Pattern pattern = Pattern.compile("\"" + key + "\"\\s*:\\s*(-?\\d+)");
         Matcher matcher = pattern.matcher(json);
@@ -117,7 +115,6 @@ public class GameLoader {
         return Integer.parseInt(matcher.group(1));
     }
 
-    //Extrai um valor booleano opcional do JSON, retornando o valor padrão caso a chave não exista.
     private boolean extractBoolean(String json, String key, boolean defaultValue) {
         Pattern pattern = Pattern.compile("\"" + key + "\"\\s*:\\s*(true|false)", Pattern.CASE_INSENSITIVE);
         Matcher matcher = pattern.matcher(json);
@@ -127,7 +124,6 @@ public class GameLoader {
         return Boolean.parseBoolean(matcher.group(1));
     }
 
-    //Extrai a lista de símbolos dos jogadores (ex: "symbols": ["X", "O"]).
     private List<Character> extractSymbols(String json) throws InvalidConfigurationException {
         Pattern arrayPattern = Pattern.compile("\"symbols\"\\s*:\\s*\\[(.*?)]", Pattern.DOTALL);
         Matcher arrayMatcher = arrayPattern.matcher(json);
