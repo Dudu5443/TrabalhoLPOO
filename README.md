@@ -59,6 +59,9 @@ O projeto está organizado em pacotes dentro de `src/`, enquanto os arquivos com
 | `src/exceptions/InvalidMoveException.java` | Representa jogadas que não respeitam as regras. |
 | `games/gamesjogodavelha.json` | Configuração inicial do Jogo da Velha. |
 | `games/gamesconnectfour.json` | Configuração inicial do Connect Four. |
+| `games/gamesarenacaotica.json` | Configuração inicial do Arena Caótica. |
+| `games/gamesbatalhadetorres.json` | Configuração inicial do Batalha de Torres. |
+| `games/gamescorredorartico.json` | Configuração inicial do Corredor Artico. |
 
 A antiga classe `JogoDaVelha.java` foi removida. A coordenação da partida agora é feita por `GameEngine.java`.
 

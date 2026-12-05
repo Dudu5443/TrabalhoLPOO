@@ -1,0 +1,20 @@
+{
+  "game": "Corredor Tático",
+  "board": {
+    "rows": 3,
+    "columns": 12,
+    "allowCustomBoardSize": false
+  },
+  "players": {
+    "count": 3,
+    "allowCustomPlayerCount": true,
+    "symbols":  ["X", "O", "#", "@", "+", "*", "%", "&"]
+  },
+  "rules": {
+    "placement": "EMPTY_POSITION",
+    "winCondition": {
+      "type": "ALIGNMENT",
+      "quantity": 4
+    }
+  }
+}

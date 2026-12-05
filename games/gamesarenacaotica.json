@@ -1,0 +1,20 @@
+{
+  "game": "Arena Caótica",
+  "board": {
+    "rows": 6,
+    "columns": 9,
+    "allowCustomBoardSize": true
+  },
+  "players": {
+    "count": 5,
+    "allowCustomPlayerCount": true,
+    "symbols":  ["X", "O", "#", "@", "+", "*", "%", "&"]
+  },
+  "rules": {
+    "placement": "EMPTY_POSITION",
+    "winCondition": {
+      "type": "ALIGNMENT",
+      "quantity": 4
+    }
+  }
+}
