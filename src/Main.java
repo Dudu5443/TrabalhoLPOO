@@ -21,6 +21,20 @@ public class Main {
     private static final char[] FALLBACK_SYMBOLS = {'X', 'O', '#', '@', '+', '*', '%', '&'};
 
     public static void main(String[] args) {
+        boolean terminalMode = args != null && java.util.Arrays.asList(args).contains("--terminal");
+        if (terminalMode) {
+            runTerminal();
+            return;
+        }
+
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            ui.GameInterface window = new ui.GameInterface();
+            window.setVisible(true);
+        });
+    }
+
+    // Mantém o modo de terminal original disponível para testes e execução alternativa.
+    private static void runTerminal() {
         try (Scanner scanner = new Scanner(System.in)) {
             GameLoader loader = new GameLoader();
             GameEngine engine = new GameEngine(scanner);
@@ -73,7 +87,7 @@ public class Main {
                 }
             }
         }
-    }
+        }
 
     //Permite ao jogador escolher livremente o número de linhas, colunas e peças para vencer.
     private static GameConfig customizeBoardSize(Scanner scanner, GameConfig config) {
