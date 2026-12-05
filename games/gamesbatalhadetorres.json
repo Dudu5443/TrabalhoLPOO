@@ -1,0 +1,20 @@
+{
+  "game": "Batalha de Torres",
+  "board": {
+    "rows": 10,
+    "columns": 3,
+    "allowCustomBoardSize": false
+  },
+  "players": {
+    "count": 3,
+    "allowCustomPlayerCount": true,
+    "symbols":  ["X", "O", "#", "@", "+", "*", "%", "&"]
+  },
+  "rules": {
+    "placement": "GRAVITY",
+    "winCondition": {
+      "type": "ALIGNMENT",
+      "quantity": 3
+    }
+  }
+}
