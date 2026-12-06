@@ -33,7 +33,7 @@ public class Main {
         try (Scanner scanner = new Scanner(System.in)) {
             System.out.println("========== BOARD GAME ENGINE ==========");
             System.out.println("1 - Executar no Terminal");
-            System.out.println("2 - Executar com Interface Gráfica (Swing)");
+            System.out.println("2 - Executar com Interface Gráfica");
             System.out.println("0 - Sair");
 
             int mode = readInt(scanner, "Escolha o modo de execução: ");
