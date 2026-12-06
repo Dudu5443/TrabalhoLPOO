@@ -1,4 +1,6 @@
-import engine.*;
+import engine.GameConfig;
+import engine.GameEngine;
+import engine.GameLoader;
 import exceptions.InvalidConfigurationException;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,83 +13,102 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.stream.Stream;
+import javax.swing.SwingUtilities;
 import model.Player;
+import ui.GameInterface;
 
 //Ponto de entrada da aplicação.
-//Responsabilidade: Listar dinamicamente os jogos da pasta 'games/', aplicar personalizações e iniciar a GameEngine.
+//Responsabilidade: Permitir executar a Engine via Terminal ou Interface Gráfica (Swing), mantendo a mesma lógica central.
 
 public class Main {
     private static final int MAX_DIMENSION = 50;
     private static final char[] FALLBACK_SYMBOLS = {'X', 'O', '#', '@', '+', '*', '%', '&'};
 
     public static void main(String[] args) {
-        boolean terminalMode = args != null && java.util.Arrays.asList(args).contains("--terminal");
-        if (terminalMode) {
-            runTerminal();
+        if (args.length > 0 && "--gui".equalsIgnoreCase(args[0])) {
+            launchGui();
             return;
         }
 
-        javax.swing.SwingUtilities.invokeLater(() -> {
-            ui.GameInterface window = new ui.GameInterface();
-            window.setVisible(true);
+        try (Scanner scanner = new Scanner(System.in)) {
+            System.out.println("========== BOARD GAME ENGINE ==========");
+            System.out.println("1 - Executar no Terminal");
+            System.out.println("2 - Executar com Interface Gráfica (Swing)");
+            System.out.println("0 - Sair");
+
+            int mode = readInt(scanner, "Escolha o modo de execução: ");
+            if (mode == 0) {
+                System.out.println("Encerrando a Game Engine.");
+                return;
+            }
+            if (mode == 2) {
+                launchGui();
+                return;
+            }
+
+            runTerminalMode(scanner);
+        }
+    }
+
+    private static void launchGui() {
+        SwingUtilities.invokeLater(() -> {
+            GameInterface ui = new GameInterface();
+            ui.setVisible(true);
         });
     }
 
-    // Mantém o modo de terminal original disponível para testes e execução alternativa.
-    private static void runTerminal() {
-        try (Scanner scanner = new Scanner(System.in)) {
-            GameLoader loader = new GameLoader();
-            GameEngine engine = new GameEngine(scanner);
-            Path gamesDir = Paths.get("games");
+    private static void runTerminalMode(Scanner scanner) {
+        GameLoader loader = new GameLoader();
+        GameEngine engine = new GameEngine(scanner);
+        Path gamesDir = Paths.get("games");
 
-            boolean running = true;
-            while (running) {
-                List<Path> gameFiles = listGameFiles(gamesDir);
-                if (gameFiles.isEmpty()) {
-                    System.out.println("Nenhum arquivo .json encontrado na pasta 'games/'.");
-                    break;
+        boolean running = true;
+        while (running) {
+            List<Path> gameFiles = listGameFiles(gamesDir);
+            if (gameFiles.isEmpty()) {
+                System.out.println("Nenhum arquivo .json encontrado na pasta 'games/'.");
+                break;
+            }
+
+            System.out.println("\n========== SELECIONE O JOGO ==========");
+            for (int i = 0; i < gameFiles.size(); i++) {
+                System.out.printf("%d - %s%n", i + 1, gameFiles.get(i).getFileName().toString());
+            }
+            System.out.println("0 - Sair");
+
+            int option = readInt(scanner, "Selecione uma opção: ");
+            if (option == 0) {
+                running = false;
+                System.out.println("Encerrando a Game Engine.");
+                continue;
+            }
+
+            if (option < 1 || option > gameFiles.size()) {
+                System.out.println("Opção inválida.");
+                continue;
+            }
+
+            Path selectedFile = gameFiles.get(option - 1);
+
+            try {
+                GameConfig config = loader.load(selectedFile);
+
+                if (config.isAllowCustomBoardSize()) {
+                    config = customizeBoardSize(scanner, config);
                 }
 
-                System.out.println("\n========== BOARD GAME ENGINE ==========");
-                for (int i = 0; i < gameFiles.size(); i++) {
-                    System.out.printf("%d - %s%n", i + 1, gameFiles.get(i).getFileName().toString());
-                }
-                System.out.println("0 - Sair");
-
-                int option = readInt(scanner, "Selecione uma opção: ");
-                if (option == 0) {
-                    running = false;
-                    System.out.println("Encerrando a Game Engine.");
-                    continue;
+                if (config.isAllowCustomPlayerCount()) {
+                    config = customizePlayerCount(scanner, config);
                 }
 
-                if (option < 1 || option > gameFiles.size()) {
-                    System.out.println("Opção inválida.");
-                    continue;
-                }
+                List<Player> players = createPlayers(scanner, config);
+                engine.start(config, players);
 
-                Path selectedFile = gameFiles.get(option - 1);
-
-                try {
-                    GameConfig config = loader.load(selectedFile);
-
-                    if (config.isAllowCustomBoardSize()) {
-                        config = customizeBoardSize(scanner, config);
-                    }
-
-                    if (config.isAllowCustomPlayerCount()) {
-                        config = customizePlayerCount(scanner, config);
-                    }
-
-                    List<Player> players = createPlayers(scanner, config);
-                    engine.start(config, players);
-
-                } catch (InvalidConfigurationException exception) {
-                    System.out.println("Erro na configuração: " + exception.getMessage());
-                }
+            } catch (InvalidConfigurationException exception) {
+                System.out.println("Erro na configuração: " + exception.getMessage());
             }
         }
-        }
+    }
 
     //Permite ao jogador escolher livremente o número de linhas, colunas e peças para vencer.
     private static GameConfig customizeBoardSize(Scanner scanner, GameConfig config) {
@@ -183,7 +204,7 @@ public class Main {
         }
     }
 
-    //Cria a lista completa de N jogadores com símbolos distintos (do JSON ou extras se houver mais jogadores).
+    //Cria a lista completa de N jogadores com símbolos distintos.
     private static List<Player> createPlayers(Scanner scanner, GameConfig config) {
         List<Player> players = new ArrayList<>();
         Set<Character> usedSymbols = new HashSet<>();
@@ -226,7 +247,6 @@ public class Main {
         return players;
     }
 
-    //Obtém o símbolo correspondente ao índice do jogador sem estourar o limite da lista do JSON.
     private static char resolveSymbolForIndex(int index, List<Character> jsonSymbols, Set<Character> usedSymbols) {
         if (index < jsonSymbols.size() && !usedSymbols.contains(jsonSymbols.get(index))) {
             return jsonSymbols.get(index);

@@ -1,121 +1,151 @@
 package engine;
 
 import exceptions.InvalidMoveException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 import model.Board;
 import model.Player;
 import model.Position;
 
-// Motor genérico de execução da partida.
-// Pode ser utilizado pelo terminal ou por uma interface gráfica, sem duplicar as regras.
+//Motor genérico de execução da partida.
+//Polimorfismo e Desacoplamento: Suporta tanto o modo terminal quanto interfaces gráficas sem conhecer regras específicas de nenhum jogo.
+
 public class GameEngine {
     private final Scanner scanner;
-    private Board board;
     private GameConfig config;
+    private Board board;
     private List<Player> players;
     private int currentPlayerIndex;
-    private Player winner;
     private boolean finished;
     private boolean draw;
+    private Player winner;
 
-    // Construtor utilizado pelo modo de terminal.
-    public GameEngine(Scanner scanner) {
-        this.scanner = scanner;
-    }
-
-    // Construtor utilizado pela interface gráfica.
+    // Construtor usado pela Interface Gráfica (UI)
     public GameEngine() {
         this.scanner = null;
     }
 
-    // Prepara uma partida sem iniciar um loop bloqueante; a interface controla as jogadas.
-    public void startGame(GameConfig config, List<Player> players) {
-        if (config == null || players == null || players.size() < 2) {
-            throw new IllegalArgumentException("A partida precisa de uma configuração e pelo menos dois jogadores.");
-        }
-        this.config = config;
-        this.players = List.copyOf(players);
-        this.board = new Board(config.getRows(), config.getColumns());
-        this.currentPlayerIndex = 0;
-        this.winner = null;
-        this.finished = false;
-        this.draw = false;
+    // Construtor usado pelo modo Terminal
+    public GameEngine(Scanner scanner) {
+        this.scanner = scanner;
     }
 
-    // Executa uma jogada aplicando as mesmas regras configuradas no JSON.
-    public void playMove(Position requestedPosition) throws InvalidMoveException {
-        if (board == null || finished) {
-            throw new IllegalStateException("Não existe uma partida em andamento.");
+    // Inicializa o estado de uma nova partida (usado por ambos os modos)
+    public void startGame(GameConfig config, List<Player> players) {
+        if (config == null || players == null || players.size() < 2) {
+            throw new IllegalArgumentException("Configuração e pelo menos 2 jogadores são obrigatórios.");
+        }
+        this.config = config;
+        this.players = Collections.unmodifiableList(players);
+        this.board = new Board(config.getRows(), config.getColumns());
+        this.currentPlayerIndex = 0;
+        this.finished = false;
+        this.draw = false;
+        this.winner = null;
+    }
+
+    // Executa uma única jogada e atualiza o estado da partida (usado pela Interface Gráfica e pelo Terminal)
+    public Position playMove(Position requestedPosition) throws InvalidMoveException {
+        if (finished) {
+            throw new InvalidMoveException("A partida já foi encerrada.");
         }
 
-        Player current = getCurrentPlayer();
-        config.getPlacementRule().applyMove(board, requestedPosition, current.getSymbol());
+        Player currentPlayer = getCurrentPlayer();
+        Position appliedPosition = config.getPlacementRule().applyMove(
+                board, requestedPosition, currentPlayer.getSymbol());
 
-        if (config.getWinCondition().checkWin(board, current.getSymbol())) {
-            winner = current;
+        if (config.getWinCondition().checkWin(board, currentPlayer.getSymbol())) {
             finished = true;
-            return;
+            winner = currentPlayer;
+            return appliedPosition;
         }
 
         if (board.isFull()) {
-            draw = true;
             finished = true;
-            return;
+            draw = true;
+            return appliedPosition;
         }
 
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+        return appliedPosition;
     }
 
-    public Board getBoard() { return board; }
-    public GameConfig getConfig() { return config; }
-    public List<Player> getPlayers() { return players; }
-    public Player getCurrentPlayer() { return players == null || players.isEmpty() ? null : players.get(currentPlayerIndex); }
-    public Player getWinner() { return winner; }
-    public boolean isFinished() { return finished; }
-    public boolean isDraw() { return draw; }
-
-    // Mantém a execução tradicional pelo terminal.
+    // Inicia e executa o loop completo da partida no terminal até haver vencedor ou empate
     public void start(GameConfig config, List<Player> players) {
         if (scanner == null) {
-            throw new IllegalStateException("Este GameEngine foi criado para uso gráfico.");
+            throw new IllegalStateException("Scanner não configurado para execução no terminal.");
         }
+
         startGame(config, players);
+
         System.out.println("\n=== " + config.getGameName().toUpperCase() + " ===");
         System.out.println("Tabuleiro: " + config.getRows() + " x " + config.getColumns());
 
         while (!finished) {
             board.display();
-            Player current = getCurrentPlayer();
-            System.out.printf("Vez de %s (%c)%n", current.getName(), current.getSymbol());
-            Position position = requestPosition(config, board);
+
+            Player currentPlayer = getCurrentPlayer();
+            System.out.printf("Vez de %s (%c)%n",
+                    currentPlayer.getName(), currentPlayer.getSymbol());
+
+            Position requestedPosition = requestPosition(config, board);
+
             try {
-                playMove(position);
+                playMove(requestedPosition);
             } catch (InvalidMoveException exception) {
                 System.out.println(exception.getMessage());
             }
         }
 
         board.display();
-        if (winner != null) {
-            System.out.printf("PARABÉNS! %s (%c) VENCEU!%n", winner.getName(), winner.getSymbol());
-        } else {
+        if (draw) {
             System.out.println("A PARTIDA TERMINOU EM EMPATE!");
+        } else if (winner != null) {
+            System.out.printf("PARABÉNS! %s (%c) VENCEU!%n",
+                    winner.getName(), winner.getSymbol());
         }
     }
 
+    public GameConfig getConfig() {
+        return config;
+    }
+
+    public Board getBoard() {
+        return board;
+    }
+
+    public Player getCurrentPlayer() {
+        return players.get(currentPlayerIndex);
+    }
+
+    public boolean isFinished() {
+        return finished;
+    }
+
+    public boolean isDraw() {
+        return draw;
+    }
+
+    public Player getWinner() {
+        return winner;
+    }
+
+    // Solicita a jogada no terminal conforme a mecânica definida na configuração
     private Position requestPosition(GameConfig config, Board board) {
         while (true) {
             if ("GRAVITY".equalsIgnoreCase(config.getPlacementType())) {
                 int column = readInteger("Escolha a coluna (1-" + board.getColumns() + "): ");
                 return new Position(0, column - 1);
             }
+
             int row = readInteger("Escolha a linha (1-" + board.getRows() + "): ");
             int column = readInteger("Escolha a coluna (1-" + board.getColumns() + "): ");
             return new Position(row - 1, column - 1);
         }
     }
 
+    // Garante a leitura segura de números inteiros no terminal
     private int readInteger(String prompt) {
         while (true) {
             System.out.print(prompt);
