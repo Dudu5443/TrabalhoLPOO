@@ -6,6 +6,7 @@ import engine.GameLoader;
 import exceptions.InvalidConfigurationException;
 import exceptions.InvalidMoveException;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -19,10 +20,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -63,6 +66,18 @@ public class GameInterface extends JFrame {
 
         JPanel selectionPanel = new JPanel();
         gameSelector.setPreferredSize(new Dimension(300, 32));
+        gameSelector.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                    JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof Path path) {
+                    setText(resolveGameDisplayName(path));
+                }
+                return this;
+            }
+        });
+
         selectionPanel.add(new JLabel("Jogo: "));
         selectionPanel.add(gameSelector);
         selectionPanel.add(startButton);
@@ -80,6 +95,15 @@ public class GameInterface extends JFrame {
 
         startButton.addActionListener(event -> startSelectedGame());
         menuButton.addActionListener(event -> returnToMenu());
+    }
+
+    private String resolveGameDisplayName(Path path) {
+        try {
+            return loader.load(path).getGameName();
+        } catch (InvalidConfigurationException e) {
+            String fileName = path.getFileName().toString();
+            return fileName.replaceFirst("(?i)\\.json$", "");
+        }
     }
 
     private void loadAvailableGames() {
