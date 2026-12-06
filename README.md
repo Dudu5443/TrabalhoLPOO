@@ -2,11 +2,14 @@
 
 Projeto desenvolvido para a disciplina de **Linguagem de Programação Orientada a Objetos (LPOO)**.
 
-A aplicação é uma engine genérica de jogos de tabuleiro executada no terminal. Ela carrega as características de cada jogo por arquivos JSON e utiliza regras configuráveis para posicionamento de peças e condição de vitória.
+A aplicação é uma engine genérica de jogos de tabuleiro executada no terminal e também com suporte opcional a interface gráfica (Swing). Ela carrega as características de cada jogo por arquivos JSON e utiliza regras configuráveis para posicionamento de peças e condição de vitória.
 
 A engine atualmente inclui:
 - **Jogo da Velha**: posicionamento livre e alinhamento de 3 peças.
 - **Connect Four (Lig 4)**: posicionamento por gravidade e alinhamento de 4 peças.
+- **Arena Caótica**: tabuleiro largo para até 5 jogadores simultâneos e alinhamento de 4 peças.
+- **Batalha de Torres**: tabuleiro vertical `10x3` com gravidade e alinhamento de 3 peças.
+- **Corredor Tático**: tabuleiro horizontal `3x12` com alinhamento de 4 peças.
 
 ## 1. Estrutura de arquivos
 
@@ -18,7 +21,10 @@ O projeto está organizado em pacotes dentro de `src/`, enquanto os arquivos com
 ├── README.md
 ├── bin/
 ├── games/
+│   ├── gamesarenacaotica.json
+│   ├── gamesbatalhadetorres.json
 │   ├── gamesconnectfour.json
+│   ├── gamescorredortatico.json
 │   └── gamesjogodavelha.json
 └── src/
     ├── Main.java
@@ -33,19 +39,21 @@ O projeto está organizado em pacotes dentro de `src/`, enquanto os arquivos com
     │   ├── Board.java
     │   ├── Player.java
     │   └── Position.java
-    └── rules/
-        ├── AlignmentWinCondition.java
-        ├── EmptyCellPlacementRule.java
-        ├── GravityPlacementRule.java
-        ├── PlacementRule.java
-        └── WinCondition.java
+    ├── rules/
+    │   ├── AlignmentWinCondition.java
+    │   ├── EmptyCellPlacementRule.java
+    │   ├── GravityPlacementRule.java
+    │   ├── PlacementRule.java
+    │   └── WinCondition.java
+    └── ui/
+        └── GameInterface.java
 ```
 
 | Arquivo / Pacote | Responsabilidade |
 |---|---|
-| `src/Main.java` | Apresenta o menu dinâmico, carrega a configuração, aplica personalizações, cria os jogadores e inicia a engine. |
+| `src/Main.java` | Apresenta o menu inicial (Terminal ou Interface Gráfica), carrega a configuração, aplica personalizações, cria os jogadores e inicia a engine. |
 | `src/engine/GameEngine.java` | Controla o fluxo da partida, turnos, jogadas, vitória e empate, sem conter regras específicas de um jogo. |
-| `src/engine/GameConfig.java` | Armazena as configurações carregadas do JSON e permite criar configurações personalizadas com novas dimensões ou quantidade de jogadores. |
+| `src/engine/GameConfig.java` | Armazena as configurações carregadas do JSON e permite criar configurações personalizadas com novas dimensões, quantidade de jogadores ou condição de vitória. |
 | `src/engine/GameLoader.java` | Lê e valida os arquivos JSON e instancia as regras solicitadas. |
 | `src/model/Board.java` | Gerencia a matriz, as posições, as peças e a exibição do tabuleiro. |
 | `src/model/Position.java` | Representa as coordenadas de uma jogada. |
@@ -57,21 +65,22 @@ O projeto está organizado em pacotes dentro de `src/`, enquanto os arquivos com
 | `src/rules/AlignmentWinCondition.java` | Verifica alinhamentos horizontais, verticais e diagonais de N peças. |
 | `src/exceptions/InvalidConfigurationException.java` | Representa erros encontrados nas configurações dos jogos. |
 | `src/exceptions/InvalidMoveException.java` | Representa jogadas que não respeitam as regras. |
+| `src/ui/GameInterface.java` | Interface gráfica opcional em Java Swing desacoplada das regras da Engine. |
 | `games/gamesjogodavelha.json` | Configuração inicial do Jogo da Velha. |
 | `games/gamesconnectfour.json` | Configuração inicial do Connect Four. |
 | `games/gamesarenacaotica.json` | Configuração inicial do Arena Caótica. |
 | `games/gamesbatalhadetorres.json` | Configuração inicial do Batalha de Torres. |
-| `games/gamescorredorartico.json` | Configuração inicial do Corredor Artico. |
+| `games/gamescorredortatico.json` | Configuração inicial do Corredor Tático. |
 
 A antiga classe `JogoDaVelha.java` foi removida. A coordenação da partida agora é feita por `GameEngine.java`.
 
 ## 2. Arquitetura e fluxo de execução
 
-1. `Main` lê dinamicamente os arquivos `.json` da pasta `games/` e exibe o menu.
+1. `Main` permite escolher o modo de execução (Terminal ou Interface Gráfica Swing) e lê dinamicamente os arquivos `.json` da pasta `games/`.
 2. `GameLoader` carrega o JSON correspondente e cria um `GameConfig`.
-3. Caso permitido pelo JSON (`allowCustomBoardSize` e `allowCustomPlayerCount`), o usuário pode personalizar as dimensões do tabuleiro e o número de jogadores antes da partida.
-4. `Main` cria os jogadores usando a quantidade e os símbolos definidos no JSON.
-5. `GameEngine` cria o `Board` e inicia o ciclo de jogadas.
+3. Caso permitido pelo JSON (`allowCustomBoardSize` e `allowCustomPlayerCount`), o usuário pode personalizar as dimensões do tabuleiro, a quantidade de peças para vencer e o número de jogadores antes da partida.
+4. Os jogadores são criados com nomes e símbolos distintos (usando os padrões do JSON ou símbolos personalizados).
+5. `GameEngine` cria o `Board` e controla o ciclo de jogadas (tanto no loop do terminal quanto passo a passo via interface gráfica).
 6. A `PlacementRule` aplica cada jogada conforme a mecânica do jogo.
 7. A `WinCondition` verifica se algum jogador venceu.
 8. A engine encerra a partida em caso de vitória ou empate.
@@ -79,12 +88,10 @@ A antiga classe `JogoDaVelha.java` foi removida. A coordenação da partida agor
 ## 3. Personalização em tempo de execução
 
 Quando habilitado no JSON do jogo, o usuário pode alterar antes do início da partida:
-- **Dimensões do tabuleiro (`allowCustomBoardSize`)**: permite definir livremente a quantidade de linhas e colunas (de 1 até 50).
-- **Quantidade de jogadores (`allowCustomPlayerCount`)**: permite definir livremente o número de participantes (de 2 até o total de símbolos disponíveis no JSON).
+- **Dimensões do tabuleiro (`allowCustomBoardSize`)**: permite definir livremente a quantidade de linhas e colunas (de 1 até 50), ajustando automaticamente ou manualmente a quantidade de peças alinhadas necessárias para vencer.
+- **Quantidade de jogadores (`allowCustomPlayerCount`)**: permite definir livremente o número de participantes e escolher símbolos distintos para cada jogador.
 
 Essas alterações não modificam o arquivo JSON original: valem somente para a partida iniciada naquela execução. Pressionar `N` (ou `ENTER`) mantém os valores padrão definidos no JSON.
-
-**Importante:** a personalização altera apenas o tamanho físico do tabuleiro e o número de jogadores. As regras de posicionamento e de vitória permanecem conforme o JSON (por exemplo, o Jogo da Velha continua exigindo alinhamento de 3 peças e o Connect Four de 4 peças).
 
 ## 4. Configurações JSON
 
@@ -112,7 +119,7 @@ javac -d bin -sourcepath src src/Main.java
 ```
 
 - **`-d bin`**: define `bin` como diretório de destino dos arquivos `.class`.
-- **`-sourcepath src`**: indica onde localizar os pacotes internos (`engine`, `exceptions`, `model`, `rules`).
+- **`-sourcepath src`**: indica onde localizar os pacotes internos (`engine`, `exceptions`, `model`, `rules`, `ui`).
 
 **Alternativas no Windows (compilando todos os `.java` explicitamente):**
 
@@ -134,6 +141,7 @@ java -cp bin Main
 ```
 
 - **`-cp bin`**: informa à JVM onde encontrar a classe `Main` e os pacotes compilados.
+- No menu inicial, escolha **`1`** para executar no Terminal ou **`2`** para abrir a Interface Gráfica (também é possível abrir diretamente a interface com `java -cp bin Main --gui`).
 
 ## 6. Diagrama de classes
 
@@ -142,9 +150,15 @@ classDiagram
     class Main {
         +main(String[] args) void
     }
+    class GameInterface {
+        -GameLoader loader
+        -GameEngine engine
+    }
     class GameEngine {
         -Scanner scanner
         +start(GameConfig, List~Player~) void
+        +startGame(GameConfig, List~Player~) void
+        +playMove(Position) Position
     }
     class GameConfig {
         -String gameName
@@ -157,6 +171,7 @@ classDiagram
         -PlacementRule placementRule
         -WinCondition winCondition
         +withBoardSize(int, int) GameConfig
+        +withWinQuantity(int) GameConfig
         +withPlayerCount(int) GameConfig
     }
     class GameLoader {
@@ -192,7 +207,11 @@ classDiagram
 
     Main --> GameLoader
     Main --> GameEngine
+    Main --> GameInterface
     Main --> Player
+    GameInterface --> GameLoader
+    GameInterface --> GameEngine
+    GameInterface --> Player
     GameLoader --> GameConfig
     GameConfig --> PlacementRule
     GameConfig --> WinCondition
