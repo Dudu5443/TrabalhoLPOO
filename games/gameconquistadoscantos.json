@@ -1,0 +1,19 @@
+{
+  "game": "Conquista dos Cantos",
+  "board": {
+    "rows": 4,
+    "columns": 4,
+    "allowCustomBoardSize": true
+  },
+  "players": {
+    "count": 2,
+    "allowCustomPlayerCount": true,
+    "symbols":  ["X", "O", "#", "@", "+", "*", "%", "&"]
+  },
+  "rules": {
+    "placement": "EMPTY_POSITION",
+    "winCondition": {
+      "type": "CORNERS"
+    }
+  }
+}
